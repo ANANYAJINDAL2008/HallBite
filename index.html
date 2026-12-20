@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HallBite — Smart Mess Experience | IIT KGP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFF9F0;
+      --surface: #FFFFFF;
+      --surface-2: #F6ECE0;
+      --text: #1F1614;
+      --muted: #6B5752;
+      --accent: #B91C2C;
+      --accent-hover: #961422;
+      --accent-soft: rgba(185, 28, 44, 0.1);
+      --border: rgba(31, 22, 20, 0.12);
+      --live: #15803D;
+      --live-bg: rgba(21, 128, 61, 0.12);
+      --shadow: 0 14px 36px rgba(31, 22, 20, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #141112;
+      --surface: #1E191B;
+      --surface-2: #292225;
+      --text: #F7EFEA;
+      --muted: #B6A49E;
+      --accent: #F0646E;
+      --accent-hover: #FF7B85;
+      --accent-soft: rgba(240, 100, 110, 0.16);
+      --border: rgba(247, 239, 234, 0.14);
+      --live: #4ADE80;
+      --live-bg: rgba(74, 222, 128, 0.14);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: min(1140px, 92vw);
+      margin: 0 auto;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text);
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .flow-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-right: 0.25rem;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .flow-nav span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .flow-nav .active {
+      color: var(--accent);
+    }
+
+    .flow-nav .arrow {
+      color: var(--border);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.68rem 1.25rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); }
+
+    /* Hero */
+    .hero {
+      padding: 4.2rem 0 2.6rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      background: var(--live-bg);
+      color: var(--live);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 25%, transparent);
+    }
+
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.1rem;
+    }
+
+    h1 span { color: var(--accent); }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.06rem;
+      max-width: 54ch;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-family: 'Fraunces', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Bento food collage */
+    .collage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.9rem;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      aspect-ratio: 4 / 3;
+    }
+
+    .photo-card.tall {
+      grid-column: span 2;
+      aspect-ratio: 16 / 9;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-caption {
+      position: absolute;
+      left: 0.75rem;
+      bottom: 0.75rem;
+      background: rgba(20, 17, 18, 0.78);
+      color: #FFF9F0;
+      backdrop-filter: blur(6px);
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Marquee */
+    .marquee-section {
+      padding: 2.4rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 1rem;
+      width: max-content;
+      animation: scrollX 28s linear infinite;
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    @keyframes scrollX {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .food-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.95rem 0.55rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+    }
+
+    .food-chip img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .rating-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+
+    /* Features */
+    .section { padding: 4rem 0; }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      letter-spacing: -0.02em;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Steps strip */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .step {
+      padding: 1.2rem 1.35rem;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+    }
+
+    .step strong {
+      display: block;
+      color: var(--accent);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.25rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .grid-3, .steps { grid-template-columns: 1fr; }
+      .hero { padding-top: 2.5rem; }
+      .flow-nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        HallBite <span class="brand-badge">SNVH • IIT KGP</span>
+      </a>
+      <div class="nav-actions">
+        <div class="flow-nav" aria-label="Page flow">
+          <span class="active">1. Welcome</span>
+          <span class="arrow">→</span>
+          <a href="login.html" style="color:inherit;text-decoration:none">2. Login</a>
+          <span class="arrow">→</span>
+          <span>3. Portal</span>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost" type="button" aria-label="Toggle dark mode">
+          🌙 Dark Mode
+        </button>
+        <a class="btn btn-primary" href="login.html">Login / Enter</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero container">
+      <div>
+        <div class="status-pill" id="messStatus">
+          <span class="dot"></span>
+          <span id="messStatusText">Checking SNVH mess schedule...</span>
+        </div>
+        <h1>Your Mess, Your Voice, <span>Your Choice.</span></h1>
+        <p>
+          Check daily and weekly SNVH menus, search dishes across the week, rate meals on the Food-O-Meter,
+          vote in polls, and download printable menus—all connected to the Mess Admin Dashboard.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="login.html">Continue to Login</a>
+          <a class="btn btn-ghost" href="#features">Explore Features</a>
+        </div>
+        <div class="stats-row">
+          <div>
+            <div class="stat-num" data-target="340">0</div>
+            <div class="stat-label">Active Hall Residents</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="48">0</div>
+            <div class="stat-label">Weekly Menu Items</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="1280">0</div>
+            <div class="stat-label">Ratings &amp; Votes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="collage">
+        <div class="photo-card tall">
+          <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1000&q=80" alt="Chicken Dum Biryani" />
+          <span class="photo-caption">Sunday Special • Biryani (4.9 ★)</span>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80" alt="Masala Dosa" />
+          <span class="photo-caption">Breakfast • Dosa</span>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=800&q=80" alt="White Sauce Pasta" />
+          <span class="photo-caption">Snacks • Pasta</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee-section" aria-label="Popular dishes">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </section>
+
+    <section class="section container" id="features">
+      <div class="section-head">
+        <h2>Built for Everyday Campus Dining</h2>
+        <a class="btn btn-ghost" href="login.html?role=admin">Admin Console →</a>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon">📋</div>
+          <h3>Smart Menu &amp; PDF Export</h3>
+          <p>Browse Breakfast, Lunch, Snacks, and Dinner day-by-day, search across the week, and export a clean PDF.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⭐</div>
+          <h3>Food-O-Meter &amp; Wrapped</h3>
+          <p>Score dishes 1–5 stars, track Hall of Fame winners, save favourites, and check your weekly recap.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🗳️</div>
+          <h3>Polls &amp; Live Triage</h3>
+          <p>Vote once per poll, upvote anonymous complaints, and let admins update status in real time.</p>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step">
+          <strong>Step 01</strong>
+          Pick Student (Roll No.) or Admin ID on the login screen.
+        </div>
+        <div class="step">
+          <strong>Step 02</strong>
+          Rate meals, bookmark favourites, and vote in special-meal polls.
+        </div>
+        <div class="step">
+          <strong>Step 03</strong>
+          Admins update menus, reply to feedback, and sync the portal.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>HallBite • KodeinKGP JET Tech Task</span>
+    <span>Frontend prototype with <code>localStorage</code> sync</span>
+  </footer>
+
+  <script>
+    const THEME_KEY = (typeof STORAGE_KEYS !== 'undefined' && STORAGE_KEYS.THEME) || 'hallbite_theme_v1';
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(THEME_KEY, theme);
+      const btn = document.getElementById('themeToggle');
+      btn.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+    }
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    if (typeof initHallBiteStore === 'function') initHallBiteStore();
+
+    // Live mess window indicator
+    function updateMessStatus() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const slots = [
+        { name: 'Breakfast', start: 7 * 60 + 30, end: 9 * 60 + 30 },
+        { name: 'Lunch', start: 12 * 60 + 30, end: 14 * 60 + 30 },
+        { name: 'Snacks', start: 17 * 60, end: 18 * 60 + 15 },
+        { name: 'Dinner', start: 19 * 60 + 30, end: 21 * 60 + 30 }
+      ];
+
+      const active = slots.find(s => mins >= s.start && mins <= s.end);
+      const next = slots.find(s => mins < s.start) || slots[0];
+      const el = document.getElementById('messStatusText');
+
+      if (active) {
+        el.textContent = `SNVH ${active.name} is live right now`;
+      } else {
+        const diff = (next.start - mins + 1440) % 1440;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        el.textContent = `Next up: ${next.name} in ${h ? h + 'h ' : ''}${m}m`;
+      }
+    }
+    updateMessStatus();
+
+    // Marquee cards (duplicated for seamless loop)
+    const marqueeItems = [
+      { name: 'Masala Dosa', rating: '4.8 ★', img: 'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=300&q=80' },
+      { name: 'White Sauce Pasta', rating: '4.7 ★', img: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Chicken Biryani', rating: '4.9 ★', img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Gulab Jamun', rating: '4.6 ★', img: 'https://images.unsplash.com/photo-1666190092159-e8c14665fc9d?auto=format&fit=crop&w=300&q=80' },
+      { name: 'Paneer Butter Masala', rating: '4.8 ★', img: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=300&q=80' }
+    ];
+    const track = document.getElementById('marqueeTrack');
+    const markup = [...marqueeItems, ...marqueeItems].map(item => `
+      <div class="food-chip">
+        <img src="${item.img}" alt="${item.name}" />
+        <strong>${item.name}</strong>
+        <span class="rating-pill">${item.rating}</span>
+      </div>
+    `).join('');
+    track.innerHTML = markup;
+
+    // Animated counters
+    document.querySelectorAll('.stat-num').forEach(el => {
+      const target = Number(el.dataset.target);
+      const start = performance.now();
+      const duration = 900;
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString();
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  </script>
+</body>
+</html>

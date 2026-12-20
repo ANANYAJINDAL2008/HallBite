@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — HallBite</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#FFF9F0; --surface:#FFFFFF; --surface-2:#F6ECE0; --text:#1F1614; --muted:#6B5752; --accent:#B91C2C; --border:rgba(31,22,20,.12); }
+    [data-theme="dark"] { --bg:#141112; --surface:#1E191B; --surface-2:#292225; --text:#F7EFEA; --muted:#B6A49E; --accent:#F0646E; --border:rgba(247,239,234,.14); }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg); color:var(--text); padding:1.4rem; }
+    .wrap { width:min(1180px,95vw); margin:0 auto; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; }
+    .tabs { display:flex; gap:.45rem; flex-wrap:wrap; margin:1rem 0; }
+    .tab-btn { padding:.55rem 1rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--muted); font-weight:700; cursor:pointer; }
+    .tab-btn.active { background:var(--accent); color:#fff; border-color:transparent; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:1.15rem; margin-bottom:1rem; }
+    .grid-4 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; margin-bottom:1rem; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+    input, select, textarea { width:100%; padding:.62rem .8rem; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; }
+    .btn { padding:.5rem .9rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:600; cursor:pointer; }
+    .btn-accent { background:var(--accent); color:#fff; border-color:transparent; }
+    table { width:100%; border-collapse:collapse; margin-top:.8rem; font-size:.9rem; }
+    th, td { text-align:left; padding:.6rem; border-bottom:1px solid var(--border); }
+    @media (max-width:860px) { .grid-4,.grid-2 { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row">
+      <h1 style="font-family:'Fraunces',serif">HallBite Admin</h1>
+      <div class="row">
+        <button class="btn" id="themeBtn" type="button">🌙 Dark</button>
+        <button class="btn btn-accent" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </div>
+
+    <div class="grid-4" id="kpis"></div>
+
+    <nav class="tabs" aria-label="Admin tabs">
+      <button class="tab-btn active" type="button" data-tab="menu">Menu</button>
+      <button class="tab-btn" type="button" data-tab="polls">Polls</button>
+      <button class="tab-btn" type="button" data-tab="feedback">Feedback</button>
+      <button class="tab-btn" type="button" data-tab="notices">Notices</button>
+    </nav>
+
+    <section class="panel active" id="panel-menu">
+      <div class="card">
+        <h3>Add Dish</h3>
+        <form id="dishForm" class="grid-2" style="margin-top:.7rem">
+          <input id="dName" required placeholder="Dish name" />
+          <select id="dDay">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+          </select>
+          <select id="dMeal"><option>Breakfast</option><option>Lunch</option><option>Snacks</option><option>Dinner</option></select>
+          <select id="dCat"><option>Vegetarian</option><option>Non-Vegetarian</option><option>Special</option><option>Dessert</option></select>
+          <label><input type="checkbox" id="dSpec" /> Special</label>
+          <button class="btn btn-accent" type="submit">+ Add Dish</button>
+        </form>
+        <div style="overflow:auto">
+          <table><thead><tr><th>Day</th><th>Meal</th><th>Dish</th><th>Special</th><th>Action</th></tr></thead><tbody id="menuBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-polls">
+      <div class="card">
+        <h3>Create Poll</h3>
+        <form id="pollForm" class="grid-2" style="margin-top:.7rem">
+          <input id="pQuestion" required placeholder="Poll question" style="grid-column:1 / -1" />
+          <input id="pOpt1" required placeholder="Option 1" />
+          <input id="pOpt2" required placeholder="Option 2" />
+          <button class="btn btn-accent" type="submit" style="grid-column:1 / -1">Publish Poll</button>
+        </form>
+        <div id="pollList" style="margin-top:1rem"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-feedback">
+      <div class="card"><h3>Feedback Triage</h3><div id="fbAdmin" style="display:grid;gap:.65rem;margin-top:.7rem"></div></div>
+    </section>
+
+    <section class="panel" id="panel-notices">
+      <div class="card">
+        <h3>Mess Notices &amp; Rules</h3>
+        <form id="noticeForm" style="display:flex;gap:.5rem;margin-top:.7rem">
+          <input id="nText" required placeholder="Add notice (e.g., RS/PhD timing update)..." />
+          <button class="btn btn-accent" type="submit">Add</button>
+        </form>
+        <ul id="noticeAdminList" style="margin:1rem 0 0 1.2rem;display:grid;gap:.45rem"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let existingSession = null;
+    try {
+      existingSession = JSON.parse(localStorage.getItem('hallbite_session_v1') || 'null');
+    } catch {}
+    if (!existingSession || existingSession.role !== 'admin') {
+      location.replace('login.html?role=admin');
+      throw new Error('Admin login required');
+    }
+
+    const KEYS = {
+      MENU: 'hallbite_menu_v1',
+      POLLS: 'hallbite_polls_v1',
+      FEEDBACK: 'hallbite_feedback_v1',
+      THEME: 'hallbite_theme_v1',
+      SESSION: 'hallbite_session_v1',
+      NOTICES: 'hallbite_notices_v1'
+    };
+
+    const readJson = (k, fb) => {
+      try {
+        const v = JSON.parse(localStorage.getItem(k));
+        return v !== null && v !== undefined ? v : fb;
+      } catch {
+        return fb;
+      }
+    };
+    const writeJson = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    // Theme setup
+    const savedTheme = localStorage.getItem(KEYS.THEME) || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('themeBtn').textContent = savedTheme === 'dark' ? '☀️ Light' : '🌙 Dark';
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(KEYS.THEME, next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+    });
+
+    // Tab switching
+    function openAdminTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => openAdminTab(b.dataset.tab));
+    });
+
+    // Render all tabs
+    function renderAdmin() {
+      const menu = readJson(KEYS.MENU, []);
+      const fb = readJson(KEYS.FEEDBACK, []);
+      const polls = readJson(KEYS.POLLS, []);
+      const notices = readJson(KEYS.NOTICES, []);
+      const votes = polls.reduce((s, p) => s + (p.options || []).reduce((a, o) => a + (o.votes || 0), 0), 0);
+
+      document.getElementById('kpis').innerHTML = `
+        <div class="card" style="margin:0"><div>Dishes</div><h2>${menu.length}</h2></div>
+        <div class="card" style="margin:0"><div>Feedback</div><h2>${fb.length}</h2></div>
+        <div class="card" style="margin:0"><div>Pending</div><h2>${fb.filter(x => x.status === 'Pending').length}</h2></div>
+        <div class="card" style="margin:0"><div>Poll Votes</div><h2>${votes}</h2></div>
+      `;
+
+      document.getElementById('menuBody').innerHTML = menu.length
+        ? menu.map(d => `
+          <tr>
+            <td>${d.day || ''}</td>
+            <td>${d.meal || ''}</td>
+            <td>${d.name || ''}</td>
+            <td><button class="btn" type="button" onclick="toggleSpec('${d.id}')">${d.isSpecial ? '★ Yes' : 'No'}</button></td>
+            <td><button class="btn" type="button" onclick="delDish('${d.id}')">Delete</button></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="5">No dishes yet. Add one above or open student.html first to seed the menu.</td></tr>';
+
+      document.getElementById('pollList').innerHTML = polls.length
+        ? polls.map(p => `
+          <div class="card" style="padding:.8rem">
+            <strong>${p.question}</strong>
+            <ul style="margin:.4rem 0 0 1.2rem">${(p.options || []).map(o => `<li>${o.text} — ${o.votes} votes</li>`).join('')}</ul>
+          </div>
+        `).join('')
+        : '<p>No polls yet.</p>';
+
+      document.getElementById('fbAdmin').innerHTML = fb.length
+        ? fb.map(f => `
+          <div class="card" style="padding:.8rem;margin:0">
+            <strong>[${f.category}]</strong> ${f.text}
+            <div class="row" style="margin-top:.5rem">
+              <select style="max-width:160px" onchange="setStatus('${f.id}', this.value)">
+                <option ${f.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option ${f.status === 'Reviewed' ? 'selected' : ''}>Reviewed</option>
+                <option ${f.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              </select>
+              <input style="max-width:340px" value="${f.reply || ''}" placeholder="Reply..." onblur="setReply('${f.id}', this.value)" />
+            </div>
+          </div>
+        `).join('')
+        : '<p>No feedback submitted yet.</p>';
+
+      document.getElementById('noticeAdminList').innerHTML = notices.length
+        ? notices.map((n, i) => `
+          <li>${n} <button class="btn" type="button" style="padding:.2rem .6rem;margin-left:.4rem" onclick="delNotice(${i})">Remove</button></li>
+        `).join('')
+        : '<li>No notices yet.</li>';
+    }
+
+    window.toggleSpec = function(id) {
+      const m = readJson(KEYS.MENU, []);
+      const d = m.find(x => x.id === id);
+      if (d) d.isSpecial = !d.isSpecial;
+      writeJson(KEYS.MENU, m);
+      renderAdmin();
+    };
+    window.delDish = function(id) {
+      writeJson(KEYS.MENU, readJson(KEYS.MENU, []).filter(x => x.id !== id));
+      renderAdmin();
+    };
+    window.setStatus = function(id, st) {
+      const f = readJson(KEYS.FEEDBACK, []);
+      const x = f.find(i => i.id === id);
+      if (x) x.status = st;
+      writeJson(KEYS.FEEDBACK, f);
+      renderAdmin();
+    };
+    window.setReply = function(id, rp) {
+      const f = readJson(KEYS.FEEDBACK, []);
+      const x = f.find(i => i.id === id);
+      if (x) x.reply = rp;
+      writeJson(KEYS.FEEDBACK, f);
+      renderAdmin();
+    };
+    window.delNotice = function(i) {
+      const n = readJson(KEYS.NOTICES, []);
+      n.splice(i, 1);
+      writeJson(KEYS.NOTICES, n);
+      renderAdmin();
+    };
+
+    document.getElementById('dishForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const m = readJson(KEYS.MENU, []);
+      m.unshift({
+        id: 'm-' + Date.now(),
+        name: document.getElementById('dName').value.trim(),
+        day: document.getElementById('dDay').value,
+        meal: document.getElementById('dMeal').value,
+        category: document.getElementById('dCat').value,
+        desc: 'Added by SNVH Admin.',
+        isSpecial: document.getElementById('dSpec').checked,
+        ratings: []
+      });
+      writeJson(KEYS.MENU, m);
+      e.target.reset();
+      renderAdmin();
+    });
+
+    document.getElementById('pollForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const p = readJson(KEYS.POLLS, []);
+      p.unshift({
+        id: 'p-' + Date.now(),
+        question: document.getElementById('pQuestion').value.trim(),
+        closesAt: 'Sunday, 6:00 PM',
+        votedBy: [],
+        options: [
+          { id: 'o-1', text: document.getElementById('pOpt1').value.trim(), votes: 0 },
+          { id: 'o-2', text: document.getElementById('pOpt2').value.trim(), votes: 0 }
+        ]
+      });
+      writeJson(KEYS.POLLS, p);
+      e.target.reset();
+      renderAdmin();
+    });
+
+    document.getElementById('noticeForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const n = readJson(KEYS.NOTICES, []);
+      n.unshift(document.getElementById('nText').value.trim());
+      writeJson(KEYS.NOTICES, n);
+      e.target.reset();
+      renderAdmin();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem(KEYS.SESSION);
+      location.href = 'login.html';
+    });
+
+    renderAdmin();
+  </script>
+</body>
+</html>
